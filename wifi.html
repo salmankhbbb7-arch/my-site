@@ -3,76 +3,108 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TP-Link WiFi 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP-Link WiFi</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;padding:25px 15px;
+ margin:0;min-height:100vh;
  display:flex;align-items:center;justify-content:center;
- font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#001c50,#087ed1,#dff5ff);
+ background:linear-gradient(145deg,#063d83,#087bc0);
+ font-family:Arial,sans-serif;color:white;padding:20px
 }
-.main{width:100%;max-width:420px;text-align:center}
-.brand{font-size:34px;color:white;font-weight:bold}
-.router{font-size:85px;margin:20px}
-.card{background:white;border-radius:25px;padding:25px 20px;
-box-shadow:0 12px 35px #001b5570}
-h2{color:#064a91}
+.container{
+ width:100%;max-width:370px;
+ background:white;color:#222;
+ padding:25px;border-radius:18px;
+ box-shadow:0 10px 35px #001d4b88;
+ text-align:center
+}
+.logo{font-size:42px;color:#087bc0}
+h2{color:#0866a8;margin:8px}
+p{color:#666;font-size:14px}
 input,textarea{
- width:100%;padding:15px;margin:9px 0;
- border:1px solid #b5d5ee;border-radius:12px;font-size:16px
+ width:100%;padding:14px;margin:8px 0;
+ border:1px solid #ccc;border-radius:8px;
+ font-size:15px
 }
+textarea{height:100px;resize:vertical}
 button{
- width:100%;padding:15px;border:0;border-radius:12px;
- background:#087ed1;color:white;font-size:17px;font-weight:bold
+ width:100%;padding:14px;
+ background:#087bc0;color:white;
+ border:0;border-radius:8px;
+ font-size:16px;font-weight:bold;
+ cursor:pointer;margin-top:8px
 }
-.note{font-size:13px;color:#71849b}
-footer{color:white;margin-top:22px;font-size:13px}
+button:disabled{opacity:.6}
+#status{font-size:14px;margin-top:12px}
+footer{font-size:12px;color:#999;margin-top:22px}
 </style>
 </head>
+
 <body>
-<div class="main">
-<div class="brand">TP-Link</div>
-<div class="router">📡</div>
-<div class="card">
-<h2>Welcome to TP-Link</h2>
-<p>Wi-Fi Demo Page</p>
+<div class="container">
+ <div class="logo">◉</div>
+ <h2>TP-Link WiFi</h2>
+ <p>Welcome to your WiFi network</p>
 
-<input placeholder="Wi-Fi Name (SSID)">
-<input type="password" placeholder="Demo Password" disabled>
+ <input type="text" placeholder="WiFi Name" disabled>
+ <input type="password" placeholder="WiFi Password" disabled>
 
-<hr>
-<h3>My Telegram Message</h3>
-<textarea id="message" rows="4"
-placeholder="Write your test message..."></textarea>
+ <hr style="border:0;border-top:1px solid #ddd;margin:22px 0">
 
-<button onclick="sendMessage()">Send Message</button>
-<p id="status" class="note"></p>
-</div>
-<footer>© 2027 TP-Link</footer>
+ <h3>Send a Message</h3>
+ <p>Write your test message below</p>
+
+ <textarea id="message" placeholder="Type your message..."></textarea>
+ <button id="sendBtn" onclick="sendMessage()">Send Message</button>
+ <div id="status"></div>
+
+ <footer>© 2027 TP-Link</footer>
 </div>
 
 <script>
+// এখানে তোমার BOT TOKEN বসাও
+const BOT_TOKEN = "YOUR_BOT_TOKEN_HERE";
+
+// এখানে তোমার CHAT ID বসাও
+const CHAT_ID = "YOUR_CHAT_ID_HERE";
+
 async function sendMessage(){
  const message=document.getElementById("message").value.trim();
  const status=document.getElementById("status");
+ const btn=document.getElementById("sendBtn");
 
- if(!message){status.innerText="Please write a message.";return;}
+ if(!message){
+  status.textContent="Please write a message first.";
+  return;
+ }
 
- status.innerText="Sending...";
+ btn.disabled=true;
+ status.textContent="Sending...";
 
  try{
- const response=await fetch("/send-message",{
- method:"POST",
- headers:{"Content-Type":"application/json"},
- body:JSON.stringify({message})
- });
- const result=await response.json();
- status.innerText=result.success?"Message sent!":"Sending failed.";
- }catch(e){
- status.innerText="Server connection failed.";
+  const url=`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+
+  await fetch(url,{
+   method:"POST",
+   mode:"no-cors",
+   headers:{
+    "Content-Type":"application/x-www-form-urlencoded"
+   },
+   body:new URLSearchParams({
+    chat_id:CHAT_ID,
+    text:message
+   })
+  });
+
+  status.textContent="Request sent. Check your Telegram.";
+  document.getElementById("message").value="";
+ }catch(error){
+  status.textContent="Sending failed. Please try again.";
  }
+ btn.disabled=false;
 }
 </script>
 </body>
